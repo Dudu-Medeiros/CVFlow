@@ -240,7 +240,7 @@ const MainFlow = () => {
               <FileText size={120} className="art-icon" />
             </div>
           </div>
-
+          
           <div className="bento-box stats-box">
             <h3>Seu Desempenho</h3>
             <div className="stats-list">
@@ -447,6 +447,7 @@ const MainFlow = () => {
                     </div>
                   ))}
                 </div>
+
                 <div className="modal-actions-row">
                   <button className="btn-modal-outline" onClick={iniciarDoZero}>Iniciar Vazio</button>
                   <button className="btn-modal-solid" onClick={reutilizarDados} disabled={!curriculoSelecionado}>
@@ -469,11 +470,13 @@ const MainFlow = () => {
               </div>
               <button className="btn-close-modal" onClick={fecharVisualizacao} disabled={gerandoPdf}><X size={20} /></button>
             </div>
+            
             <div className="preview-scroll-area">
               <div className="preview-document-wrapper">
                 <PreviewCurriculo modelo={curriculoVisualizacao.modelo} dados={curriculoVisualizacao.dados || {}} />
               </div>
             </div>
+            
             <div className="preview-bottom">
               <div className="preview-status">{erroExportacao}</div>
               <div className="preview-actions">

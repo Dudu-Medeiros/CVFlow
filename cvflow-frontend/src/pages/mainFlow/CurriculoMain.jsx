@@ -14,7 +14,9 @@ import {
   Layers,
   CopyPlus,
   Lock,
-  ArrowRight
+  ArrowRight,
+  MoreVertical,
+  ChevronRight
 } from "lucide-react";
 import Sidebar from "../../components/Sidebar/Sidebar";
 import PreviewCurriculo from "../../components/CriarCurriculo/PreviewCurriculo";
@@ -73,15 +75,17 @@ const CurriculoMain = () => {
   const [editandoTituloId, setEditandoTituloId] = useState(null);
   const [novoTitulo, setNovoTitulo] = useState("");
   const [salvandoTituloId, setSalvandoTituloId] = useState(null);
+
+  // Estado para o painel inferior mobile (Action Sheet)
+  const [menuAbertoId, setMenuAbertoId] = useState(null);
   
-  // Modal de Criação (Replicado do MainFlow)
+  // Modal de Criação
   const [modalAberto, setModalAberto] = useState(false);
   const [modalUpgradeAberto, setModalUpgradeAberto] = useState(false); 
   const [modeloSelecionado, setModeloSelecionado] = useState(null);
   const [curriculosDoModelo, setCurriculosDoModelo] = useState([]);
   const [curriculoSelecionado, setCurriculoSelecionado] = useState(null);
   const [etapaModal, setEtapaModal] = useState("modelo");
-
   const [modal, setModal] = useState({
     aberto: false,
     tipo: "",
@@ -116,6 +120,7 @@ const CurriculoMain = () => {
   function iniciarEdicaoTitulo(curriculo) {
     setEditandoTituloId(curriculo.id);
     setNovoTitulo(curriculo.titulo || "Meu currículo");
+    setMenuAbertoId(null);
   }
 
   function cancelarEdicaoTitulo() {
@@ -160,6 +165,7 @@ const CurriculoMain = () => {
 
   async function executarDownload(curriculo) {
     if (!curriculo || gerandoPdf) return;
+    setMenuAbertoId(null);
     try {
       setGerandoPdf(true);
       setCurriculoExportacao(curriculo);
@@ -189,6 +195,7 @@ const CurriculoMain = () => {
   }
 
   function abrirModalExclusao(curriculo) {
+    setMenuAbertoId(null);
     setModal({
       aberto: true,
       tipo: "exclusao",
@@ -244,7 +251,6 @@ const CurriculoMain = () => {
     return titulo.includes(termo) || cargo.includes(termo) || modelo.includes(termo);
   });
 
-  // Funções do Modal de Criação
   const abrirModalCriacao = () => {
     const planoAtual = usuario?.plano || "Starter";
     if (planoAtual === "Starter" && curriculos.length >= 1) {
@@ -296,19 +302,34 @@ const CurriculoMain = () => {
     });
   };
 
+  const nomeUsuario = usuario?.nome || "Profissional";
+
   return (
     <main className="curriculos-layout">
       <Sidebar />
       <section className="curriculos-workspace animate-fade-in">
+        
         <header className="curriculos-header">
           <div className="header-titles">
             <h1>Galeria de Currículos</h1>
             <p>Gerencie, edite e exporte seus documentos profissionais.</p>
           </div>
-          <button className="btn-primary" onClick={abrirModalCriacao}>
-            <Plus size={18} /> Novo Currículo
-          </button>
+          
+          <div className="header-actions">
+            <button className="btn-primary" onClick={abrirModalCriacao}>
+              <Plus size={18} /> Novo Currículo
+            </button>
+            <div className="header-profile" onClick={() => navigate("/perfil")}>
+              <div className="profile-initial">{nomeUsuario.charAt(0).toUpperCase()}</div>
+              <div className="profile-info">
+                <span className="profile-name">Minha Conta</span>
+                <span className="profile-plan" style={{textTransform: 'capitalize'}}>Plano {usuario?.plano || 'Starter'}</span>
+              </div>
+              <ChevronRight size={18} className="profile-arrow" />
+            </div>
+          </div>
         </header>
+
         <section className="curriculos-toolbar">
           <div className="search-box">
             <Search size={18} className="search-icon" />
@@ -323,6 +344,7 @@ const CurriculoMain = () => {
             {curriculosFiltrados.length} {curriculosFiltrados.length === 1 ? "documento" : "documentos"}
           </span>
         </section>
+
         <section className="curriculos-content">
           {carregando && (
             <div className="workspace-empty">
@@ -356,13 +378,16 @@ const CurriculoMain = () => {
               </button>
             </div>
           )}
+          
           {!carregando && !erro && curriculosFiltrados.length > 0 && (
             <div className="documents-grid animate-slide-up">
               {curriculosFiltrados.map((curriculo) => {
                 const editandoTitulo = editandoTituloId === curriculo.id;
                 const salvandoTitulo = salvandoTituloId === curriculo.id;
+
                 return (
                   <div className="doc-card" key={curriculo.id}>
+                    
                     <div className="doc-preview" onClick={() => editarCurriculo(curriculo)}>
                       <div className="doc-thumbnail-container">
                         <div className="doc-thumbnail-wrapper">
@@ -394,6 +419,7 @@ const CurriculoMain = () => {
                         </button>
                       </div>
                     </div>
+
                     <div className="doc-info">
                       {editandoTitulo ? (
                         <div className="title-edit-box">
@@ -425,13 +451,27 @@ const CurriculoMain = () => {
                           </button>
                         </div>
                       ) : (
-                        <div 
-                          className="doc-title-clickable" 
-                          onClick={() => iniciarEdicaoTitulo(curriculo)}
-                          title="Clique para renomear"
-                        >
-                          <h4>{curriculo.titulo || "Meu Currículo"}</h4>
-                          <Pencil size={14} className="edit-hint-icon" />
+                        <div className="doc-title-row">
+                          <div 
+                            className="doc-title-clickable" 
+                            onClick={() => iniciarEdicaoTitulo(curriculo)}
+                            title="Clique para renomear"
+                          >
+                            <h4>{curriculo.titulo || "Meu Currículo"}</h4>
+                            <Pencil size={14} className="edit-hint-icon" />
+                          </div>
+                          
+                          <div className="mobile-actions-wrapper">
+                            <button 
+                              className="btn-mobile-options"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMenuAbertoId(curriculo.id);
+                              }}
+                            >
+                              <MoreVertical size={20} />
+                            </button>
+                          </div>
                         </div>
                       )}
                       <p>{modelosDisponiveis[curriculo.modelo]?.nome || curriculo.modelo} • Atualizado em {formatarData(curriculo.updated_at)}</p>
@@ -450,6 +490,46 @@ const CurriculoMain = () => {
             modelo={curriculoExportacao.modelo}
             dados={curriculoExportacao.dados || {}}
           />
+        </div>
+      )}
+
+      {/* Action Sheet (Menu Inferior Mobile) */}
+      {menuAbertoId && (
+        <div className="modal-backdrop" onClick={() => setMenuAbertoId(null)}>
+          <div className="mobile-action-sheet" onClick={(e) => e.stopPropagation()}>
+            {(() => {
+              const curriculo = curriculos.find((c) => c.id === menuAbertoId);
+              if (!curriculo) return null;
+              return (
+                <>
+                  <div className="action-sheet-header">
+                    <div>
+                      <h3>Opções do Documento</h3>
+                      <p>{curriculo.titulo || "Meu Currículo"}</p>
+                    </div>
+                    <button onClick={() => setMenuAbertoId(null)}>
+                      <X size={20} />
+                    </button>
+                  </div>
+                  
+                  <div className="action-sheet-buttons">
+                    <button onClick={() => { setMenuAbertoId(null); editarCurriculo(curriculo); }}>
+                      <Pencil size={18} /> Editar Documento
+                    </button>
+                    <button onClick={() => { setMenuAbertoId(null); iniciarEdicaoTitulo(curriculo); }}>
+                      <FileText size={18} /> Renomear
+                    </button>
+                    <button onClick={() => { setMenuAbertoId(null); executarDownload(curriculo); }}>
+                      <Download size={18} /> Baixar em PDF
+                    </button>
+                    <button className="danger" onClick={() => { setMenuAbertoId(null); abrirModalExclusao(curriculo); }}>
+                      <Trash2 size={18} /> Excluir
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         </div>
       )}
 
@@ -552,9 +632,14 @@ const CurriculoMain = () => {
                 <div className="modal-icon-header"><CopyPlus size={24} /></div>
                 <h2>Dados Existentes Encontrados</h2>
                 <p>Você tem <strong>{curriculosDoModelo.length}</strong> currículo(s) com este template. Deseja clonar os dados de um deles ou começar vazio?</p>
+                
                 <div className="clone-list">
                   {curriculosDoModelo.map((curriculo) => (
-                    <div key={curriculo.id} className={`clone-option ${curriculoSelecionado?.id === curriculo.id ? 'selected' : ''}`} onClick={() => setCurriculoSelecionado(curriculo)}>
+                    <div 
+                      key={curriculo.id}
+                      className={`clone-option ${curriculoSelecionado?.id === curriculo.id ? 'selected' : ''}`}
+                      onClick={() => setCurriculoSelecionado(curriculo)}
+                    >
                       <div className="clone-info">
                         <strong>{curriculo.titulo || "Meu Currículo"}</strong>
                         <span>{formatarData(curriculo.updated_at)}</span>
@@ -565,6 +650,7 @@ const CurriculoMain = () => {
                     </div>
                   ))}
                 </div>
+
                 <div className="modal-actions-row">
                   <button className="btn-modal-outline" onClick={iniciarDoZero}>Iniciar Vazio</button>
                   <button className="btn-modal-solid" onClick={reutilizarDados} disabled={!curriculoSelecionado}>
@@ -584,6 +670,7 @@ const CurriculoMain = () => {
             <button className="btn-close-modal" onClick={fecharModalGenerico} disabled={excluindoId !== null}>
               <X size={20} />
             </button>
+            
             {modal.tipo === "exclusao" && (
               <div className="modal-content text-center">
                 <div className="modal-icon-header danger-icon"><AlertTriangle size={28} /></div>
@@ -601,6 +688,7 @@ const CurriculoMain = () => {
                 </div>
               </div>
             )}
+
             {modal.tipo === "sucesso" && (
               <div className="modal-content text-center">
                 <div className="modal-icon-header success-icon"><CheckCircle size={28} /></div>
@@ -611,6 +699,7 @@ const CurriculoMain = () => {
                 </div>
               </div>
             )}
+
             {modal.tipo === "erro" && (
               <div className="modal-content text-center">
                 <div className="modal-icon-header danger-icon"><AlertTriangle size={28} /></div>

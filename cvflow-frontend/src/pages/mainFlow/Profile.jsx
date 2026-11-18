@@ -7,7 +7,9 @@ import {
   XCircle,
   X,
   CreditCard,
-  Check
+  Check,
+  Sparkles,
+  BrainCircuit
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar/Sidebar";
@@ -26,6 +28,11 @@ const Profile = () => {
   const [salvando, setSalvando] = useState(false);
   const [mensagem, setMensagem] = useState("");
   const [erro, setErro] = useState("");
+
+  const plano = usuario?.plano?.toLowerCase() || "starter";
+  const isStarter = plano === "starter";
+  const isPro = plano === "pro";
+  const isElite = plano === "elite";
 
   useEffect(() => {
     if (usuario) {
@@ -102,7 +109,6 @@ const Profile = () => {
             <p>Gerencie suas informações pessoais e preferências do sistema.</p>
           </div>
         </header>
-
         <div className="profile-grid animate-slide-up">
           
           <div className="profile-column-main">
@@ -141,7 +147,6 @@ const Profile = () => {
                     />
                   </div>
                 </div>
-
                 <div className="form-row">
                   <div className="form-group half-width">
                     <label htmlFor="telefone">Telefone / WhatsApp</label>
@@ -157,7 +162,6 @@ const Profile = () => {
                 </div>
               </div>
             </section>
-
             <section className="settings-card glass-card">
               <div className="settings-header">
                 <div className="settings-icon"><BriefcaseBusiness size={20} /></div>
@@ -196,7 +200,6 @@ const Profile = () => {
                 </div>
               </div>
             </section>
-
             <div className="profile-actions">
               {mensagem && (
                 <div className="profile-notification success" role="status">
@@ -221,39 +224,73 @@ const Profile = () => {
               )}
               
               <div className="spacer"></div>
-
               <button type="submit" className="btn-save-settings hover-lift" disabled={salvando}>
                 {salvando ? "Salvando..." : "Salvar Alterações"}
                 {!salvando && <Save size={18} />}
               </button>
             </div>
           </div>
-
           <div className="profile-column-side">
             <div className="plan-card-widget glass-card">
               <div className="plan-widget-header">
                 <h3>Seu Plano</h3>
-                <span className="plan-badge-active">Starter</span>
+                <span className={`plan-badge-active ${plano}`}>
+                  {plano === "starter" ? "Starter" : plano === "pro" ? "Pro" : "Elite"}
+                </span>
               </div>
-              <p className="plan-widget-desc">Você está utilizando o plano gratuito. Faça um upgrade para liberar o poder do Consultor IA e currículos ilimitados.</p>
+              
+              <p className="plan-widget-desc">
+                {isStarter 
+                  ? "Você está utilizando o plano gratuito. Faça um upgrade para liberar o poder do Consultor IA e currículos ilimitados."
+                  : isPro
+                  ? "Você tem acesso aos Templates Premium e currículos ilimitados. Faça upgrade para o Elite e desbloqueie a Inteligência Artificial."
+                  : "Você está no plano Elite. Poder máximo com Inteligência Artificial ilimitada para furar a fila da triagem."}
+              </p>
               
               <ul className="plan-widget-features">
                 <li><Check size={16}/> Download PDF</li>
                 <li><Check size={16}/> Templates Básicos</li>
-                <li className="locked"><X size={16}/> Templates Premium</li>
-                <li className="locked"><X size={16}/> Inteligência Artificial</li>
+                
+                <li className={isStarter ? "locked" : ""}>
+                  {isStarter ? <X size={16}/> : <Check size={16}/>} 
+                  Templates Premium
+                </li>
+                
+                <li className={isStarter ? "locked" : ""}>
+                  {isStarter ? <X size={16}/> : <Check size={16}/>} 
+                  Currículos Ilimitados
+                </li>
+                
+                <li className={!isElite ? "locked" : ""}>
+                  {!isElite ? <X size={16}/> : <Check size={16}/>} 
+                  Inteligência Artificial
+                </li>
               </ul>
-
-              <button 
-                type="button" 
-                className="btn-upgrade-plan hover-lift"
-                onClick={() => navigate('/planos')}
-              >
-                Fazer Upgrade <CreditCard size={16} />
-              </button>
+              
+              {!isElite && (
+                <button 
+                  type="button" 
+                  className={`btn-upgrade-plan hover-lift ${isPro ? "btn-upgrade-elite" : ""}`}
+                  onClick={() => navigate('/planos')}
+                >
+                  {isStarter ? (
+                    <>Fazer Upgrade <CreditCard size={16} /></>
+                  ) : (
+                    <>Fazer Upgrade para Elite <BrainCircuit size={16} /></>
+                  )}
+                </button>
+              )}
+              {isElite && (
+                <button 
+                  type="button" 
+                  className="btn-manage-plan hover-lift"
+                  onClick={() => navigate('/planos')}
+                >
+                  Gerenciar Assinatura <Sparkles size={16} />
+                </button>
+              )}
             </div>
           </div>
-
         </div>
       </section>
     </form>

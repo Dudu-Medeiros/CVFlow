@@ -94,19 +94,19 @@ const Landing = () => {
   const [scrolled, setScrolled] = useState(false);
   const [modalPlano, setModalPlano] = useState(null);
   const navigate = useNavigate();
-
+  
   const [featuresRef, featuresVisible] = useScrollReveal();
   const [aiRef, aiVisible] = useScrollReveal(0.3);
   const [stepsRef, stepsVisible] = useScrollReveal();
   const [aboutRef, aboutVisible] = useScrollReveal();
   const [plansRef, plansVisible] = useScrollReveal();
-
+  
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
+  
   const irParaApp = () => navigate(getToken() ? "/flow" : "/auth");
   const irParaPlanos = () => navigate("/planos");
 
@@ -117,17 +117,20 @@ const Landing = () => {
         <div className="blob blob-2"></div>
         <div className="blob blob-3"></div>
       </div>
+      
       <header className={`modern-header ${scrolled ? "glass-header" : ""}`}>
         <div className="header-content">
           <div className="logo-container" onClick={() => window.scrollTo(0,0)}>
             <img src={logo} alt="CVFlow" className="main-logo" />
           </div>
+          
           <nav className="nav-desktop">
             <a href="#recursos" className="nav-link"><Layers size={14} /> Recursos</a>
             <a href="#consultor" className="nav-link"><BrainCircuit size={14} /> Consultor IA</a>
             <a href="#funcionamento" className="nav-link"><Workflow size={14} /> Como funciona</a>
             <a href="#planos" className="nav-link btn-planos"><Gem size={14} /> Planos</a>
           </nav>
+          
           <div className="header-actions">
             <button className="btn-solid" onClick={irParaApp}>
               Criar Currículo <ArrowRight size={16} />
@@ -137,6 +140,7 @@ const Landing = () => {
             </button>
           </div>
         </div>
+        
         <div className={`nav-mobile ${menuAberto ? "open" : ""}`}>
           <a href="#recursos" onClick={() => setMenuAberto(false)}>Recursos</a>
           <a href="#consultor" onClick={() => setMenuAberto(false)}>Consultor IA</a>
@@ -147,6 +151,7 @@ const Landing = () => {
           </button>
         </div>
       </header>
+
       <main>
         <section className="hero-section">
           <div className="hero-container reveal-up">
@@ -376,4 +381,5 @@ const Landing = () => {
     </div>
   );
 };
+
 export default Landing;
